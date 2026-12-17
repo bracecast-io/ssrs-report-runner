@@ -34,6 +34,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create $env:GITHUB_REF_NAME out/*.zip --generate-notes
+        # pwsh doesn't expand wildcards for native commands: list the zips explicitly.
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem out/*.zip).FullName --generate-notes
     permissions:
       contents: write
