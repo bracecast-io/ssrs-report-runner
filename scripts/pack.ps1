@@ -8,9 +8,11 @@ $web = Join-Path $root "solution/WebResources/brc_/reportrunner"
 foreach ($file in "runner.html", "runner.js", "reports.js", "command.js") {
   Copy-Item (Join-Path $root "src/$file") (Join-Path $web $file) -Force
 }
+# CI's microsoft/powerplatform-actions/actions-install sets this path instead of adding pac to PATH.
+$pac = if ($env:POWERPLATFORMTOOLS_PACPATH) { $env:POWERPLATFORMTOOLS_PACPATH } else { "pac" }
 $out = Join-Path $root "out"
 New-Item -ItemType Directory -Force $out | Out-Null
-pac solution pack --folder (Join-Path $root "solution") --zipfile (Join-Path $out "ReportRunner.zip") --packagetype Unmanaged
+& $pac solution pack --folder (Join-Path $root "solution") --zipfile (Join-Path $out "ReportRunner.zip") --packagetype Unmanaged
 if ($LASTEXITCODE) { throw "pac solution pack failed" }
-pac solution pack --folder (Join-Path $root "solution") --zipfile (Join-Path $out "ReportRunner_managed.zip") --packagetype Managed
+& $pac solution pack --folder (Join-Path $root "solution") --zipfile (Join-Path $out "ReportRunner_managed.zip") --packagetype Managed
 if ($LASTEXITCODE) { throw "pac solution pack (managed) failed" }
