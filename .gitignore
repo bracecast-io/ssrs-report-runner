@@ -1,0 +1,5 @@
+node_modules/
+out/
+# copied from src/ by scripts/pack.ps1
+solution/WebResources/brc_/reportrunner/*.html
+solution/WebResources/brc_/reportrunner/*.js

@@ -1,0 +1,15 @@
+{
+  "name": "ssrs-report-runner",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Run Dynamics 365 SSRS reports from a side pane, without the legacy report viewer.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4"
+  }
+}

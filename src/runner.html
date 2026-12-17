@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Run report</title>
+<style>
+  :root { color-scheme: light; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: #242424; }
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: #fff; }
+  header, section { padding: 12px 16px; }
+  h1 { font-size: 16px; font-weight: 600; margin: 0 0 8px; }
+  h2 { font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  label, legend { font-weight: 600; }
+  fieldset { border: 0; margin: 0 0 12px; padding: 0; min-width: 0; }
+  fieldset label, .choice label { font-weight: 400; }
+  input[type=text], input[type=search], select { width: 100%; min-height: 32px; padding: 4px 8px; border: 1px solid #8a8886; border-radius: 4px; font: inherit; }
+  a.button { display: inline-flex; align-items: center; color: inherit; text-decoration: none; }
+  button, a.button { min-height: 32px; padding: 4px 12px; border: 1px solid #8a8886; border-radius: 4px; background: #fff; font: inherit; cursor: pointer; }
+  button.primary { background: #0f6cbd; border-color: #0f6cbd; color: #fff; font-weight: 600; }
+  button:disabled { opacity: .6; cursor: default; }
+  :focus-visible { outline: 2px solid #0f6cbd; outline-offset: 2px; }
+  ul.reports { list-style: none; margin: 8px 0 0; padding: 0; }
+  ul.reports button { width: 100%; text-align: left; border: 0; border-bottom: 1px solid #edebe9; border-radius: 0; padding: 8px 4px; }
+  ul.reports button:hover { background: #f5f5f5; }
+  ul.reports small { display: block; color: #616161; }
+  .field { margin: 0 0 12px; }
+  .field > label, .field > span.name { display: block; margin-bottom: 4px; }
+  .choice { display: flex; gap: 6px; align-items: center; margin: 2px 0; }
+  .row { display: flex; gap: 8px; align-items: end; flex-wrap: wrap; }
+  .row > .field { flex: 1 1 120px; margin: 0; }
+  .alert { margin: 0 16px 12px; padding: 8px 12px; border-left: 4px solid #c50f1f; background: #fdf3f4; white-space: pre-wrap; }
+  .muted { color: #616161; }
+  #result { flex: 1; display: flex; flex-direction: column; min-height: 320px; border-top: 1px solid #edebe9; }
+  #result .actions { display: flex; gap: 8px; padding: 8px 16px; }
+  #result iframe { flex: 1; width: 100%; min-height: 85vh; border: 0; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <header>
+    <h1 id="title">Run report</h1>
+    <p id="context" class="muted" hidden></p>
+  </header>
+  <div id="error" class="alert" role="alert" hidden></div>
+
+  <section id="list" aria-labelledby="title">
+    <label for="search">Find a report</label>
+    <input id="search" type="search" autocomplete="off">
+    <p id="list-status" class="muted" aria-live="polite">Loading reports…</p>
+    <ul id="reports" class="reports"></ul>
+  </section>
+
+  <section id="run" hidden>
+    <button id="back" type="button">← All reports</button>
+    <h2 id="report-name" tabindex="-1"></h2>
+    <p id="report-description" class="muted"></p>
+    <fieldset id="scope-field" hidden>
+      <legend>Run on</legend>
+      <div id="scopes"></div>
+    </fieldset>
+    <div id="parameters"></div>
+    <p id="run-status" class="muted" aria-live="polite"></p>
+    <div class="row">
+      <div class="field">
+        <label for="format">Format</label>
+        <select id="format"></select>
+      </div>
+      <button id="go" class="primary" type="button">Run report</button>
+    </div>
+  </section>
+
+  <section id="result" hidden aria-label="Report">
+    <div class="actions">
+      <a id="download" class="button" download>Download</a>
+      <button id="open" type="button">Open in new tab</button>
+    </div>
+    <iframe id="pdf" title="Report"></iframe>
+  </section>
+
+  <!-- The organization's context (URL, language) for a web resource; this page lives at WebResources/brc_/reportrunner/runner.html. -->
+  <script src="../../ClientGlobalContext.js.aspx"></script>
+  <script type="module" src="runner.js"></script>
+</body>
+</html>

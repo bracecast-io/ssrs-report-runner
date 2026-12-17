@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- Local check of src/runner.html with a fake context and the fixtures in place of Dataverse:
+     npx http-server -a 127.0.0.1 -p 5177 .   then open http://127.0.0.1:5177/test/harness.html?mode=grid  (or form, reports)
+     Add &org=/Contoso to act like an on-premises org under a path. window.__posts lists what the page posted. -->
+<html><head><meta charset="utf-8"><title>Report Runner harness</title>
+<style>body{margin:0;font:13px "Segoe UI",sans-serif}iframe{width:480px;height:900px;border:1px solid #ccc}</style></head>
+<body>
+<iframe id="pane" title="Run report pane"></iframe>
+<script type="module">
+import * as f from "./fixtures.js";
+const q = new URLSearchParams(location.search);
+const mode = q.get("mode") || "grid";
+const org = location.origin + (q.get("org") || "");
+const reports = [
+  { reportid: "597ce4f6-38fa-f111-a2cf-7ced8d04e0a0", name: "Report Runner parameter test", description: "Greeting, note, date and a yes/no", defaultfilter: f.customDefaultFilter },
+  { reportid: "5aa49fe5-54db-f111-84e9-6045bdcd7fae", name: "Account Summary", description: "Account activity and history", defaultfilter: f.accountSummaryDefaultFilter },
+];
+const pdf = new TextEncoder().encode("%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 120]/Contents 4 0 R/Resources<</Font<</F1<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>>>>>>>endobj 4 0 obj<</Length 44>>stream\nBT /F1 18 Tf 20 60 Td (Fake report) Tj ET\nendstream endobj\ntrailer<</Root 1 0 R>>\n%%EOF");
+const delay = Number(q.get("delay") || 0);
+window.__posts = [];
+window.__urls = [];
+const reply = (body, url) => { const r = new Response(body); Object.defineProperty(r, "url", { value: url }); return r; };
+window.__reportRunner = {
+  context: { getClientUrl: () => org, userSettings: { languageId: 1033 } },
+  fetch: async (url, init = {}) => {
+    const u = String(url);
+    window.__urls.push(u);
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    const json = (b) => new Response(JSON.stringify(b), { headers: { "Content-Type": "application/json" } });
+    if (u.includes("/EntityDefinitions(")) return json({ ObjectTypeCode: 1, PrimaryIdAttribute: "accountid", DisplayName: { UserLocalizedLabel: { Label: "Account" } }, DisplayCollectionName: { UserLocalizedLabel: { Label: "Accounts" } } });
+    if (u.includes("/api/data/v9.1/reports?")) return json({ value: reports.map(({ defaultfilter, ...r }) => r) });
+    const one = /reports\(([0-9a-f-]+)\)/.exec(u);
+    if (one) return json(reports.find((r) => r.reportid === one[1]));
+    const prefix = q.get("org") || "";
+    if (u.includes("/crmreports/viewer/viewer.aspx")) return reply(f.viewerPage.replace('action="/CRMReports/', `action="${prefix}/CRMReports/`), u);
+    if (/\/CRMReports\/rsviewer\/reportviewer\.aspx$/.test(u)) { window.__posts.push(Object.fromEntries(new URLSearchParams(init.body))); return reply(f.reportViewerPage, u); }
+    if (u.includes("Reserved.ReportViewerWebControl.axd")) return new Response(pdf);
+    return new Response("not found", { status: 404 });
+  },
+};
+const key = "brc-rr:harness" + mode;
+sessionStorage.setItem(key, JSON.stringify({ mode, table: "account", ids: ["3efac0f3-5bdd-f111-84e7-7ced8d04e0a0", "4efac0f3-5bdd-f111-84e7-7ced8d04e0a0"].slice(0, mode === "form" ? 1 : 2), viewFetchXml: f.accountView }));
+document.getElementById("pane").src = `../src/runner.html${mode === "reports" ? "" : `?data=${encodeURIComponent(key)}`}`;
+</script>
+</body></html>

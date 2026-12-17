@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RibbonDiffXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <CustomActions>
+    <CustomAction Id="brc.ReportRunner.Form.RunReport.CustomAction" Location="Mscrm.Form.{!EntityLogicalName}.MainTab.ExportData.Controls._children" Sequence="15">
+      <CommandUIDefinition>
+        <Button Id="brc.ReportRunner.Form.RunReport.Button" Command="brc.ReportRunner.Form.RunReport" LabelText="$LocLabels:brc.ReportRunner.RunReport.Label" ToolTipTitle="$LocLabels:brc.ReportRunner.RunReport.Label" ToolTipDescription="$LocLabels:brc.ReportRunner.RunReport.ToolTip" Sequence="15" TemplateAlias="o2" ModernImage="Report" />
+      </CommandUIDefinition>
+    </CustomAction>
+    <CustomAction Id="brc.ReportRunner.HomepageGrid.RunReport.CustomAction" Location="Mscrm.HomepageGrid.{!EntityLogicalName}.MainTab.ExportData.Controls._children" Sequence="15">
+      <CommandUIDefinition>
+        <Button Id="brc.ReportRunner.HomepageGrid.RunReport.Button" Command="brc.ReportRunner.Grid.RunReport" LabelText="$LocLabels:brc.ReportRunner.RunReport.Label" ToolTipTitle="$LocLabels:brc.ReportRunner.RunReport.Label" ToolTipDescription="$LocLabels:brc.ReportRunner.RunReport.ToolTip" Sequence="15" TemplateAlias="o2" ModernImage="Report" />
+      </CommandUIDefinition>
+    </CustomAction>
+    <CustomAction Id="brc.ReportRunner.SubGrid.RunReport.CustomAction" Location="Mscrm.SubGrid.{!EntityLogicalName}.MainTab.ExportData.Controls._children" Sequence="15">
+      <CommandUIDefinition>
+        <Button Id="brc.ReportRunner.SubGrid.RunReport.Button" Command="brc.ReportRunner.Grid.RunReport" LabelText="$LocLabels:brc.ReportRunner.RunReport.Label" ToolTipTitle="$LocLabels:brc.ReportRunner.RunReport.Label" ToolTipDescription="$LocLabels:brc.ReportRunner.RunReport.ToolTip" Sequence="15" TemplateAlias="o2" ModernImage="Report" />
+      </CommandUIDefinition>
+    </CustomAction>
+  </CustomActions>
+  <Templates>
+    <RibbonTemplates Id="Mscrm.Templates"></RibbonTemplates>
+  </Templates>
+  <CommandDefinitions>
+    <CommandDefinition Id="brc.ReportRunner.Form.RunReport">
+      <EnableRules>
+        <EnableRule Id="brc.ReportRunner.Form.HasReports" />
+      </EnableRules>
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction Library="$webresource:brc_/reportrunner/command.js" FunctionName="ReportRunner.openForm">
+          <CrmParameter Value="PrimaryControl" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+    <CommandDefinition Id="brc.ReportRunner.Grid.RunReport">
+      <EnableRules>
+        <EnableRule Id="brc.ReportRunner.Grid.HasReports" />
+        <!-- Keeps the button when rows are selected: Unified Interface hides grid commands without a selection rule (KB 4481268). -->
+        <EnableRule Id="Mscrm.AnySelection" />
+      </EnableRules>
+      <DisplayRules />
+      <Actions>
+        <JavaScriptFunction Library="$webresource:brc_/reportrunner/command.js" FunctionName="ReportRunner.openGrid">
+          <CrmParameter Value="SelectedControl" />
+          <CrmParameter Value="SelectedControlSelectedItemIds" />
+          <CrmParameter Value="SelectedEntityTypeName" />
+        </JavaScriptFunction>
+      </Actions>
+    </CommandDefinition>
+  </CommandDefinitions>
+  <RuleDefinitions>
+    <TabDisplayRules />
+    <DisplayRules />
+    <EnableRules>
+      <EnableRule Id="brc.ReportRunner.Form.HasReports">
+        <CustomRule Library="$webresource:brc_/reportrunner/command.js" FunctionName="ReportRunner.hasReports" Default="true">
+          <CrmParameter Value="PrimaryEntityTypeName" />
+          <IntParameter Value="2" />
+        </CustomRule>
+      </EnableRule>
+      <EnableRule Id="brc.ReportRunner.Grid.HasReports">
+        <CustomRule Library="$webresource:brc_/reportrunner/command.js" FunctionName="ReportRunner.hasReports" Default="true">
+          <CrmParameter Value="SelectedEntityTypeName" />
+          <IntParameter Value="3" />
+        </CustomRule>
+      </EnableRule>
+    </EnableRules>
+  </RuleDefinitions>
+  <LocLabels>
+    <LocLabel Id="brc.ReportRunner.RunReport.Label">
+      <Titles>
+        <Title description="Run report" languagecode="1033" />
+      </Titles>
+    </LocLabel>
+    <LocLabel Id="brc.ReportRunner.RunReport.ToolTip">
+      <Titles>
+        <Title description="Run an SSRS report in a side pane, without the legacy report viewer." languagecode="1033" />
+      </Titles>
+    </LocLabel>
+  </LocLabels>
+</RibbonDiffXml>
