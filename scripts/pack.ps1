@@ -10,6 +10,11 @@ foreach ($file in "runner.html", "runner.js", "reports.js", "command.js") {
 }
 # CI's microsoft/powerplatform-actions/actions-install sets this path instead of adding pac to PATH.
 $pac = if ($env:POWERPLATFORMTOOLS_PACPATH) { $env:POWERPLATFORMTOOLS_PACPATH } else { "pac" }
+# A 9.1 server refuses a package marked generatedBy="CrmLive" (error 8004806b, "generated on Microsoft
+# Dynamics 365 (online)"); online accepts "OnPremise". An online export says CrmLive: don't copy its header back in.
+if ((Get-Content (Join-Path $root "solution/Other/Solution.xml") -Raw) -notmatch 'generatedBy="OnPremise"') {
+  throw 'solution/Other/Solution.xml must say generatedBy="OnPremise", or CE 9.1 refuses the zip.'
+}
 $out = Join-Path $root "out"
 New-Item -ItemType Directory -Force $out | Out-Null
 & $pac solution pack --folder (Join-Path $root "solution") --zipfile (Join-Path $out "ReportRunner.zip") --packagetype Unmanaged
