@@ -1,4 +1,4 @@
-// Markup shapes captured from Dataverse online (bracecast-dev, December 2026), trimmed to what the code reads.
+// Markup shapes captured from a Dataverse online org (December 2026), trimmed to what the code reads.
 // Session IDs, view state and signatures are replaced with placeholders.
 
 export const viewerPage = `<!DOCTYPE html><html><head><title>Report Viewer: Account Summary</title></head><body>
