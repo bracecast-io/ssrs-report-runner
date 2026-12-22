@@ -2,6 +2,8 @@
 
 Run your Dynamics 365 SSRS reports from a side pane on forms and grids, in Chrome and Edge without XSLT. One solution for Dataverse online and Dynamics 365 Customer Engagement (on-premises) 9.1.
 
+![An account form with the Run report pane open: This account chosen under Run on, the report’s parameters as form controls, PDF as the format, and a Run report button](docs/pane-parameters.png)
+
 ## Why
 
 Chrome 158 and Edge 159 removed XSLT from the browser. The Dynamics 365 report viewer uses it, so reports open on a blank page with only **File** and **Help**. The **XSLTEnabled** browser policy turns it back on until Chrome 176 (17 August 2027). Microsoft has said the legacy report viewer won’t be updated (Message Center MC1592704, December 2026).
@@ -18,6 +20,14 @@ The reports themselves still work on the server. This solution runs them without
 - The report’s parameters, with the values and choices the server gives, including dependent parameters.
 - PDF in the pane, Excel and Word as downloads.
 - A **Reports** page (`brc_/reportrunner/runner.html` on its own) for reports in the Reports area, with a search box.
+
+The pane lists the table’s reports:
+
+![The Run report pane on an account form, with a Find a report box and two reports listed below it](docs/pane-reports.png)
+
+The finished report opens in the pane:
+
+![The finished report as a PDF in the pane, with Download and Open in new tab buttons above it](docs/pane-pdf.png)
 
 No tables, no plug-ins, no security roles, nothing stored. It runs as the signed-in user, so people see and run exactly the reports Dataverse already lets them read.
 
